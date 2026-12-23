@@ -5,6 +5,7 @@ LED connection: PC13
 Port C connected to APB2
 */
 #include <stdint.h>
+// #include "main.h"
 
 // Peripherals addresses
 #define PERIPHERALS_BASE  (0x40000000UL)
@@ -77,16 +78,25 @@ int main(void)
 
   // Set PC13 to output in open drain mode
   GPIOC->CR[1] |= OPEN_DRAIN_MODE;
+  int dummy = 0;
 
   while (1)
   {
-    // Toggle LED pin
+    // Toggle LED pin using the BSRR register
     // Writting a '0' to the ODR in open drain mode activates the NMOS pulling the line to ground
     // Writting a '1' doesnt activate the PMOS, it just leaves the pin in HiZ (disconnects it)
-    GPIOC->ODR ^= LED_PIN;
+    // Set the output bit
+    GPIOC->BSRR = LED_PIN;
 
-    int dummy = 0;
-    for (int i = 0; i < 100000; i++)
+    for (int i = 0; i < 1000000; i++)
+    {
+      dummy++;
+    }
+    
+    // Clear the output bit
+    GPIOC->BSRR = (1UL << 29);
+    dummy = 0;
+    for (int i = 0; i < 1000000; i++)
     {
       dummy++;
     }
