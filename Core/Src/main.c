@@ -13,21 +13,6 @@ Port C connected to APB2
 #define RCC_OFFSET        (0x21000UL)
 #define RCC_BASE          (PERIPHERALS_BASE + RCC_OFFSET)
 
-// Registers addresses
-// RCC (clocks): Bit 4 -> IOPCEN
-#define RCC_APB2ENR_OFFSET    (0x18UL)
-#define RCC_APB2ENR_ADDR      (RCC_BASE + RCC_APB2ENR_OFFSET)
-#define RCC_APB2ENR           (*(volatile uint32_t*)RCC_APB2ENR_ADDR)
-// GPIO mode and direction
-// CNF and MODE at configuration register high
-// Data at output data register
-#define GPIOC_CRH_OFFSET      (0x04UL)
-#define GPIOC_CRH_ADDR        (PORT_C_BASE + GPIOC_CRH_OFFSET)
-#define GPIOC_CRH             (*(volatile uint32_t*)GPIOC_CRH_ADDR)
-#define GPIOC_ODR_OFFSET      (0x0CUL)
-#define GPIOC_ODR_ADDR        (PORT_C_BASE + GPIOC_ODR_OFFSET)
-#define GPIOC_ODR             (*(volatile uint32_t*)GPIOC_ODR_ADDR)
-
 // Configuration bits
 // Enable clock to port C
 #define IOPCEN            (1UL << 4)
@@ -37,23 +22,71 @@ Port C connected to APB2
 #define PC13              (1UL << 13)
 #define LED_PIN           (PC13)
 
+typedef struct
+{
+  // Clock control register 
+  volatile uint32_t CR;
+  // Clock configuration register
+  volatile uint32_t CFGR;
+  // Clock interrupt register
+  volatile uint32_t CIR;
+  // APB2 peripheral reset
+  volatile uint32_t APB2RSTR;
+  // APB1 peripheral reset
+  volatile uint32_t APB1RSTR;
+  // AHB peripheral clock enable
+  volatile uint32_t AHBENR;
+  // APB2 peripheral clock enable
+  volatile uint32_t APB2ENR;
+  // APB1 peripheral clock enable
+  volatile uint32_t APB1ENR;
+  // Back up domain control
+  volatile uint32_t BDCR;
+  // Control/status
+  volatile uint32_t CSR;
+  // AHB peripheral clock reset
+  volatile uint32_t AHBRSTR;
+  // Clock configuration 2
+  volatile uint32_t CFGR2;
+} RCC_t;
+
+typedef struct
+{
+  // Configuration registers, high->[1], low->[0] 
+  volatile uint32_t CR[2];
+  // Input data register
+  volatile uint32_t IDR;
+  // Output data register
+  volatile uint32_t ODR;
+  // Bit set/reset register
+  volatile uint32_t BSRR;
+  // Bit reset register
+  volatile uint32_t BRR;
+  // Configuraion lock register
+  volatile uint32_t LCKR;
+} GPIOC_t;
+
+#define RCC   ((RCC_t*)RCC_BASE)
+#define GPIOC ((GPIOC_t*)PORT_C_BASE)
+
 
 int main(void)
 {
   // Enable clock access to Port C
-  RCC_APB2ENR |= IOPCEN;
+  RCC->APB2ENR |= IOPCEN;
+
   // Set PC13 to output in open drain mode
-  GPIOC_CRH |= OPEN_DRAIN_MODE;
+  GPIOC->CR[1] |= OPEN_DRAIN_MODE;
 
   while (1)
   {
     // Toggle LED pin
     // Writting a '0' to the ODR in open drain mode activates the NMOS pulling the line to ground
     // Writting a '1' doesnt activate the PMOS, it just leaves the pin in HiZ (disconnects it)
-    GPIOC_ODR ^= LED_PIN;
+    GPIOC->ODR ^= LED_PIN;
 
     int dummy = 0;
-    for (int i = 0; i < 1000000; i++)
+    for (int i = 0; i < 100000; i++)
     {
       dummy++;
     }
