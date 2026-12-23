@@ -1,0 +1,46 @@
+build
+mx.scratch
+!.settings
+
+# GIT
+!.gitignore
+!VERSION
+
+# Guides
+!README.md
+!/docs
+
+# NIX
+!nix/
+!flake.*
+
+# TOOLS
+!Makefile
+!CMakeLists.txt
+!gcc-arm-none-eabi.cmake
+!.clang-format
+!Dockerfile
+!docker-compose.yml
+!.dockerignore
+
+# MESON
+!meson.build
+!gcc-arm-none-eabi.meson
+!stm32f4.meson
+!glob.sh
+
+# EXAMPLE
+!Core
+!Drivers
+!CubeMX
+!Project
+!STM32-project-template.ioc
+!/.vscode
+/.vscode/*
+!/.vscode/tasks.json
+!/.vscode/c_cpp_properties.json
+!/.vscode/launch.json
+!/.vscode/settings.json
+
+# EXTRA
+!debug.sh
